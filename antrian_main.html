@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antrian Main</title>
+<style>
+:root{--bg:#050607;--panel:#101214;--line:#282b2e;--green:#72e6a2;--yellow:#ffd95a;--muted:#8d9298}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050607;color:#f5f6f7;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+.app{width:min(100%,430px);min-height:0;aspect-ratio:3/4;background:#070809;border:1px solid #24272a;border-radius:17px;overflow:hidden;box-shadow:0 10px 35px #000;display:flex;flex-direction:column}
+.top{height:48px;flex-shrink:0;background:linear-gradient(180deg,#191b1e,#101214);border-bottom:1px solid #292d30;display:flex;align-items:center;justify-content:space-between;padding:0 13px;gap:7px}
+h1{font-size:16px;margin:0;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+.pills{display:flex;align-items:center;gap:6px}.pill{border-radius:20px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:inset 0 1px #ffffff26}
+.ws-pill{background:linear-gradient(#ffe98d,#f5c844);color:#30250b;border:1px solid #d7b33f}
+.wait-pill{background:linear-gradient(#34383d,#22262b);color:#f3f4f5;border:1px solid #454a50}
+.playing{margin:10px 10px 8px;padding:11px 10px;background:linear-gradient(105deg,#123d2b,#092018 72%,#101b18);border:1px solid #22583e;border-radius:12px;display:grid;grid-template-columns:45px 1fr auto;gap:9px;align-items:center;box-shadow:0 0 14px #27d77a12}
+.rank{width:42px;height:42px;background:#f6f7f7;color:#111;border-radius:10px;display:grid;place-items:center;font-size:19px;font-weight:950;box-shadow:0 1px 4px #0008}
+.player-info{min-width:0}.status{font-size:9px;letter-spacing:1.1px;color:var(--green);font-weight:900;margin-bottom:2px}.status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#5bea9c;margin:0 5px 1px 0;box-shadow:0 0 7px #5bea9c}
+.player-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game-id{font-size:10px;color:#c0c8c3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font-size:20px;font-weight:950;font-variant-numeric:tabular-nums;background:#080d0c;border:1px solid #243a30;border-radius:9px;padding:8px 9px;min-width:74px;text-align:center}
+.queue{margin:0 10px 10px;border:1px solid #292d30;border-radius:12px;overflow:hidden;background:#08090a}
+.item{min-height:48px;padding:7px 9px;display:grid;grid-template-columns:31px minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid #222629}
+.item:last-child{border-bottom:0}.item .rank{width:29px;height:29px;border-radius:8px;font-size:14px}.item-main{min-width:0}.item .player-name{font-size:14px}.item .game-id{display:none}.id-text{font-size:10px;color:#aeb4bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.next-btn{border:1px solid #687078;background:#171a1d;color:white;border-radius:14px;padding:4px 9px;font-size:9px;font-weight:900;cursor:pointer}
+.remove{border:0;background:transparent;color:#747b82;font-size:17px;padding:0 2px;cursor:pointer}
+.empty{padding:17px;text-align:center;color:#858b92;font-size:12px}
+.add-area{margin:0 10px 10px;padding:10px;background:#101316;border:1px solid #292d30;border-radius:11px}
+.add-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#c4c9ce;margin-bottom:8px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.inputs input{min-width:0;width:100%;border:1px solid #353b40;background:#080a0c;color:#fff;border-radius:7px;padding:9px;font-size:11px}.inputs input:first-child{grid-column:span 2}
+.add-btn,.control-btn{border:0;border-radius:8px;padding:9px 10px;font-weight:900;font-size:11px;cursor:pointer}
+.add-btn{width:100%;margin-top:7px;background:#d5b64e;color:#17130a}
+.controls{display:flex;gap:7px;margin:0 10px 10px}.control-btn{flex:1;background:#252a2e;color:#fff}.start{background:#43c985;color:#06170d}
+.footer{margin-top:auto;text-align:center;color:#5e656c;font-size:9px;padding:0 8px 9px}
+@media(max-width:360px){body{padding:7px}.top{padding:0 9px}h1{font-size:14px}.pill{font-size:10px;padding:5px 7px}.clock{font-size:17px;min-width:66px}.playing{grid-template-columns:40px 1fr auto;gap:7px}.rank{width:38px;height:38px}.player-name{font-size:15px}}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="top">
+  <h1>Antrian main</h1>
+  <div class="pills"><span class="pill ws-pill" id="wsBadge">WS 3</span><span class="pill wait-pill" id="waitBadge">2 menunggu</span></div>
+ </header>
+ <section class="playing">
+  <div class="rank" id="currentRank">12</div>
+  <div class="player-info">
+   <div class="status">SEDANG MAIN</div>
+   <div class="player-name" id="currentName">Kalro V2</div>
+   <div class="game-id" id="currentId">ID: 7331409653</div>
+  </div>
+  <div class="clock" id="timer">00:00</div>
+ </section>
+ <section class="queue" id="queue"></section>
+ <section class="add-area">
+  <div class="add-title">TAMBAH ANTRIAN</div>
+  <div class="inputs">
+   <input id="nameInput" placeholder="Nama pemain" maxlength="24">
+   <input id="idInput" placeholder="ID Game" maxlength="24">
+   <input id="wsInput" placeholder="Win streak (WS)" maxlength="8">
+   <input id="rankInput" placeholder="Nomor Antrian" maxlength="5">
+  </div>
+  <button class="add-btn" id="addBtn">+ TAMBAH PEMAIN</button>
+ </section>
+ <div class="controls">
+  <button class="control-btn start" id="startBtn">▶ START</button>
+  <button class="control-btn" id="pauseBtn">Ⅱ PAUSE</button>
+ </div>
+ <div class="footer">Tekan START untuk memulai timer pemain yang sedang main.</div>
+</main>
+<script>
+let players=[
+ {name:"Kalro V2",id:"7331409653",ws:"3",rank:"12"},
+ {name:"Fardes",id:"FardesEra",ws:"",rank:"15"},
+ {name:"Wilz",id:"8962606010",ws:"",rank:"14"},
+ {name:"i s k",id:"8898440006",ws:"",rank:"15"}
+];
+let current=0,seconds=149,tick=null;
+const el=id=>document.getElementById(id);
+function fmt(){return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function render(){
+ const p=players[current];
+ el("waitBadge").textContent=Math.max(0,players.length-(p?1:0))+" menunggu";
+ el("wsBadge").textContent="WS "+(p&&p.ws?p.ws:"0");
+ el("timer").textContent=fmt();
+ if(p){el("currentRank").textContent=p.rank||"—";el("currentName").textContent=p.name;el("currentId").textContent="ID: "+(p.id||"-");}
+ else{el("currentRank").textContent="—";el("currentName").textContent="Belum ada pemain";el("currentId").textContent="Tambahkan pemain ke antrian";}
+ const q=el("queue");q.innerHTML="";
+ if(players.length<=1){q.innerHTML='<div class="empty">Belum ada pemain yang menunggu</div>';return;}
+ players.forEach((x,i)=>{
+  if(i===current)return;
+  const row=document.createElement("div");row.className="item";
+  const rank=document.createElement("div");rank.className="rank";rank.textContent=x.rank||"—";
+  const main=document.createElement("div");main.className="item-main";
+  const name=document.createElement("div");name.className="player-name";name.textContent=x.name;
+  main.append(name);
+  const id=document.createElement("div");id.className="id-text";id.textContent="ID: "+(x.id||"-");
+  const actions=document.createElement("div");actions.style.display="flex";actions.style.alignItems="center";actions.style.gap="6px";
+  if(i===current+1){const b=document.createElement("button");b.className="next-btn";b.textContent="NEXT";b.onclick=nextPlayer;actions.append(b);}
+  const del=document.createElement("button");del.className="remove";del.textContent="×";del.title="Hapus pemain";del.onclick=()=>{let wasCurrent=i===current;players.splice(i,1);if(i<current)current--;if(current>=players.length)current=Math.max(0,players.length-1);if(wasCurrent)seconds=0;render();};actions.append(id,del);
+  row.append(rank,main,actions);q.append(row);
+ });
+}
+function nextPlayer(){if(!players.length)return;players.splice(current,1);if(current>=players.length)current=0;seconds=0;render();}
+el("addBtn").onclick=()=>{let name=el("nameInput").value.trim();if(!name){el("nameInput").focus();return;}players.push({name,id:el("idInput").value.trim(),ws:el("wsInput").value.trim(),rank:el("rankInput").value.trim()});["nameInput","idInput","wsInput","rankInput"].forEach(k=>el(k).value="");render();};
+el("startBtn").onclick=()=>{if(tick||!players.length)return;tick=setInterval(()=>{seconds++;el("timer").textContent=fmt();},1000);};
+el("pauseBtn").onclick=()=>{if(tick){clearInterval(tick);tick=null;}};
+render();
+</script>
+</body>
+</html>
